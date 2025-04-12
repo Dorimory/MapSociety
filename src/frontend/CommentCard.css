@@ -1,0 +1,132 @@
+.comment-card {
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  transition: transform 0.2s ease-in-out;
+}
+
+.comment-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.comment-user {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.comment-content {
+  margin-bottom: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.reaction-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #aaa;
+  transition: all 0.2s ease;
+}
+
+.reaction-btn:hover {
+  background-color: #111;
+  color: #fff;
+}
+
+.reaction-btn.active {
+  border-color: #fff;
+  color: #fff;
+  background-color: #222;
+}
+
+.like-btn.active {
+  border-color: #3a6;
+  color: #3a6;
+}
+
+.dislike-btn.active {
+  border-color: #e53;
+  color: #e53;
+}
+
+.reaction-icon {
+  font-size: 14px;
+}
+
+.reaction-count {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 사용자별 커스텀 폰트 클래스 */
+.user-font-casual {
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+.user-font-serious {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.user-font-modern {
+  font-family: 'Roboto', 'Helvetica', Arial, sans-serif;
+}
+
+/* 사용자별 커스텀 색상 클래스 */
+.user-color-green .comment-content {
+  color: #3a6;
+}
+
+.user-color-blue .comment-content {
+  color: #39f;
+}
+
+.user-color-purple .comment-content {
+  color: #93c;
+}
+
+.user-color-orange .comment-content {
+  color: #f93;
+}
+
+/* 고급 사용자(좋아요 많은) 스타일 */
+.premium-user .comment-user {
+  background: linear-gradient(to right, #fff, #ccc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+}
+
+.premium-user .comment-user::after {
+  content: '★';
+  position: absolute;
+  right: -16px;
+  top: 0;
+  color: gold;
+} 
