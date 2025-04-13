@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'dart:math';
 
 import '../models/comment_model.dart';
 import '../services/auth_service.dart';
@@ -46,69 +47,68 @@ class _CommentListState extends State<CommentList> {
   }
   
   /// 댓글 작성
-  Future<void> _submitComment() async {
-    // 빈 댓글 방지
-    final content = _commentController.text.trim();
-    if (content.isEmpty) return;
+  Future<void> _addComment() async {
+    if (_commentController.text.trim().isEmpty) return;
     
     final commentService = Provider.of<CommentService>(context, listen: false);
     final authService = Provider.of<AuthService>(context, listen: false);
     
-    // 인증 토큰 확인
+    // 로그인 확인
     if (!authService.isAuth) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('댓글을 작성하려면 로그인이 필요합니다.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('댓글을 작성하려면 로그인이 필요합니다.'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
     
+    // 입력 비활성화
     setState(() {
       _isSubmitting = true;
     });
     
     try {
-      // 댓글 서비스에 댓글 작성 요청
-      await commentService.addComment(
-        widget.blockId,
-        content,
-        authService.token!,
+      final content = _commentController.text.trim();
+      
+      // 임시 테스트용 댓글 생성
+      final comment = Comment(
+        commentId: 50000 + Random().nextInt(10000),
+        userId: 9999,
+        username: '현재 사용자',
+        blockId: widget.blockId,
+        content: content,
+        likes: 0,
+        dislikes: 0,
+        createdAt: DateTime.now(),
       );
       
-      // 댓글 작성 후 입력 필드 초기화
+      // 댓글 추가
+      commentService.addDummyComment(widget.blockId, comment);
+      
+      // 입력 필드 초기화
       _commentController.clear();
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('댓글이 작성되었습니다.'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
+      // 업데이트된 댓글 목록으로 새로고침
+      setState(() {
+        _isSubmitting = false;
+      });
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              error is HttpException 
-                ? error.getFriendlyMessage()
-                : '댓글 작성 중 오류가 발생했습니다.'
-            ),
-            backgroundColor: Colors.red,
+      setState(() {
+        _isSubmitting = false;
+      });
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is HttpException 
+              ? error.getFriendlyMessage()
+              : '댓글 작성 중 오류가 발생했습니다.'
           ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
   
@@ -371,7 +371,7 @@ class _CommentListState extends State<CommentList> {
                 ),
               ),
               textInputAction: TextInputAction.send,
-              onSubmitted: (_) => _submitComment(),
+              onSubmitted: (_) => _addComment(),
             ),
           ),
           
@@ -394,7 +394,7 @@ class _CommentListState extends State<CommentList> {
                     Icons.send,
                     color: theme.primaryColor,
                   ),
-                  onPressed: _submitComment,
+                  onPressed: _addComment,
                 ),
         ],
       ),

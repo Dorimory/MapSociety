@@ -5,10 +5,12 @@ import 'api_keys.dart'; // API 키 가져오기
 
 // API 관련 상수
 class ApiConstants {
-  // API 기본 URL
-  static const String baseUrl = 'http://10.0.2.2:3000'; // 에뮬레이터에서 localhost 접근용
+  // API 기본 URL - 환경에 따라 적절한 URL 주석 해제하여 사용
+  // 개발/테스트 환경별 URL (git에서 이 파일 변경사항 무시하도록 설정 권장)
+  // static const String baseUrl = 'http://10.0.2.2:3000'; // 에뮬레이터에서 localhost 접근용
   // static const String baseUrl = 'http://localhost:3000'; // Windows 테스트용
-  // static const String baseUrl = 'http://49.164.187.130:3000'; // 실제 컴퓨터 IP 주소로 변경
+  static const String baseUrl = 'http://49.164.187.130:3000'; // 팀원 서버 주소
+  // API URL은 환경에 따라 변경해야 하므로 실제 배포 시에는 환경 설정 파일로 분리하는 것이 좋음
   
   // API 엔드포인트
   static const String register = '/auth/register';
@@ -124,6 +126,24 @@ class MapConstants {
   
   /// 기본 줌 레벨
   static const double defaultZoom = 15.0;
+  
+  /// 도로명 주소별 댓글 표시 임계 줌 레벨
+  static const double commentContainerZoomThreshold = 14.5;
+  
+  /// 말풍선 컨테이너 너비
+  static const double commentContainerWidth = 180.0;
+  
+  /// 말풍선 컨테이너 높이
+  static const double commentContainerHeight = 130.0;
+  
+  /// 말풍선 꼬리 높이
+  static const double commentContainerTailHeight = 10.0;
+  
+  /// 행정구역 마커 너비
+  static const double districtMarkerWidth = 120.0;
+  
+  /// 행정구역 마커 높이
+  static const double districtMarkerHeight = 80.0;
   
   /// 검색 반경 (미터)
   static const int searchRadius = 5000;
