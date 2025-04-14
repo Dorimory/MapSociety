@@ -1,0 +1,173 @@
+# Map Society 프로젝트 가이드라인
+
+## 줌레벨 14.5 이상 일때 각 도로명주소별로 코멘트 노출
+
+## test계정
+-test@example.com/password123
+
+
+
+## 1. 프로젝트 구조 및 개요
+
+Map Society는 위치 기반 소셜 네트워크 서비스로, 사용자들이 특정 위치에 댓글(코멘트)을 남기고 상호작용할 수 있는 플랫폼입니다. 프로젝트는 다음과 같은 주요 구성 요소로 이루어져 있습니다:
+
+- **Frontend**: Flutter 기반의 모바일 애플리케이션
+- **Backend**: Node.js 서버
+- **Database**: SQL 데이터베이스
+- **AI**: 댓글 분석 및 필터링을 위한 Python 스크립트
+
+## 2. Frontend (src/frontend)
+
+### 주요 파일 및 기능
+
+#### lib/main.dart
+- 앱의 진입점
+- 전체 테마 설정, 라우팅, 프로바이더 설정
+
+#### lib/screens/home_screen.dart
+- 앱의 메인 화면 구현
+- Google Maps 통합
+- 위치 기반 댓글 표시 및 클러스터링
+- 최근 수정 사항: 
+  - 전국 지역 데이터 생성 방식 변경 (서울 지역과 동일한 구조로 통합)
+  - 블록 ID 체계 재구성 (서울: 1-50, 전국: 51~)
+  - 줌 레벨에 따른 마커 표시 방식 개선
+
+#### lib/utils/constants.dart
+- 앱 전체에서 사용되는 상수 정의
+- API 엔드포인트, 서버 URL 등 설정
+- 최근 수정 사항: 서버 URL을 'http://azbayor2.tplinkdns.com:3000'로 변경
+
+#### lib/services/comment_service.dart
+- 댓글 관련 API 호출 처리
+- 댓글 생성, 조회, 좋아요/싫어요 기능 구현
+
+#### lib/utils/comment_cluster_manager.dart
+- 댓글 클러스터링 로직 구현
+- 지도 위에 여러 댓글을 효율적으로 표시하기 위한 관리자 클래스
+
+#### lib/models/comment_model.dart
+- 댓글 데이터 모델 정의
+- 서버 응답을 Dart 객체로 변환하는 직렬화/역직렬화 로직
+
+## 3. Backend (src/backend)
+
+### 주요 파일 및 기능
+
+#### server.js
+- Node.js Express 서버 구현
+- RESTful API 엔드포인트 제공
+- 클라이언트 요청 처리 및 데이터베이스 연동
+- 주요 엔드포인트:
+  - `/auth/register`, `/auth/login`: 사용자 인증
+  - `/locations/{blockId}/comments`: 위치별 댓글 조회/생성
+  - `/comments/{commentId}/reaction`: 댓글 좋아요/싫어요
+
+#### schema.sql
+- 데이터베이스 스키마 정의
+- 테이블 구조 및 관계 설정
+
+#### .env
+- 환경 변수 설정
+- DB 연결 정보, 보안 키 등 저장
+- **중요**: 이 파일은 반드시 .gitignore에 포함하여 Git에 커밋되지 않도록 해야 합니다.
+## 4. Database (src/database)
+
+### 주요 파일 및 기능
+
+#### schema.sql
+- 데이터베이스 스키마 정의
+- 주요 테이블:
+  - `users`: 사용자 정보
+  - `comments`: 위치별 댓글 정보
+  - `blocks`: 위치 블록 정보
+  - `reactions`: 댓글 반응(좋아요/싫어요) 정보
+
+## 5. AI (src/ai)
+
+### 주요 파일 및 기능
+
+#### sentiment_analyzer.py
+- 댓글 감정 분석 구현
+- 긍정/부정/중립 분류
+- 백엔드와 연동하여 댓글 분석 결과 제공
+
+#### ad_filter.py
+- 광고성 댓글 필터링 로직 구현
+- 텍스트 패턴 및 머신러닝 기반 필터링
+
+## 6. 컴포넌트 간 상호작용
+
+### Frontend-Backend 상호작용
+- Frontend의 `CommentService` → Backend의 `/locations/{blockId}/comments` 엔드포인트 호출
+- 인증 토큰은 HTTP 헤더의 `Authorization` 필드를 통해 전달
+- 응답은 JSON 형식으로 받아 모델 객체로 변환
+
+### Backend-Database 상호작용
+- `server.js`에서 SQL 쿼리를 통해 데이터베이스 접근
+- 트랜잭션 처리 및 데이터 무결성 보장
+- 사용자 인증 및 권한 검증
+
+### Backend-AI 상호작용
+- API 엔드포인트 `/analyze/sentiment`를 통해 AI 서비스 호출
+- 댓글 등록 시 `sentiment_analyzer.py` 실행하여 감정 분석
+- 부적절한 컨텐츠 필터링을 위해 `ad_filter.py` 활용
+
+
+## 8. 개발 환경 설정
+
+### Frontend 개발 환경
+1. Flutter SDK 설치
+2. `src/frontend` 디렉토리에서 `flutter pub get` 실행
+3. `lib/utils/api_keys.dart` 생성 및 API 키 설정
+4. `flutter run` 명령으로 앱 실행
+
+### Backend 개발 환경
+1. Node.js 설치
+2. `src/backend` 디렉토리에서 `npm install` 실행
+3. `.env` 파일 설정 (DB 연결 정보 등)
+4. `node server.js` 명령으로 서버 실행
+
+### AI 개발 환경
+1. Python 3.8 이상 설치
+2. `src/ai` 디렉토리에서 `pip install -r requirements.txt` 실행
+3. 필요시 모델 파일 다운로드 및 설정
+
+## 9. 배포 및 실행 지침
+
+### 모바일 앱 배포
+1. `flutter build apk` 또는 `flutter build ios` 명령으로 빌드
+2. Google Play Store 또는 App Store에 업로드
+
+### 서버 배포
+1. 서버 환경에 Node.js 설치
+2. PM2 또는 유사한 프로세스 관리자 설정
+3. NGINX 또는 Apache를 통한 리버스 프록시 설정
+4. HTTPS 인증서 적용
+## 10. Git 저장소 관리 및 민감한 정보 처리
+
+### .gitignore 설정
+다음 파일들은 Git 저장소에 포함되지 않도록 `.gitignore`에 추가해야 합니다:
+- `src/frontend/lib/utils/api_keys.dart`: API 키 정보
+- `src/backend/.env`: 데이터베이스 연결 정보, 비밀 키 등
+- 개인 개발 환경 설정 파일들
+- 빌드 결과물 및 캐시 파일
+
+### 민감한 정보 처리 방법
+1. **환경별 설정 분리**: 개발, 테스트, 프로덕션 환경별로 설정 파일 분리
+2. **템플릿 파일 제공**: `.env.example`, `api_keys.dart.example`과 같은 템플릿 파일 제공
+3. **URL 및 API 키 관리**: 
+   - 서버 URL과 같은 값은 상수가 아닌 환경 설정에서 로드하도록 구현
+   - 각 개발자는 로컬 개발 환경에 맞게 설정 파일 수정
+
+### 팀원 간 설정 공유
+- 민감한 정보는, 안전한 채널(비공개 메시지, 암호화된 문서)을 통해 공유
+- 공유 문서나 Wiki에 설정 방법은 기재하되 실제 값은 포함하지 않기
+
+
+- 에뮬레이터에서 테스트할 경우 서버 URL을 `http://10.0.2.2:3000`으로 변경
+- 실제 기기에서 테스트할 경우 서버의 실제 IP 주소나 도메인 사용
+- 전국 지역 데이터는 서울 데이터에 비해 테스트 데이터가 부족할 수 있음
+- 앱 실행 전 반드시 서버가 실행 중인지 확인
+
+- **서버 주소 변경 주의**: lib/utils/constants.dart 파일에서 서버 주소를 변경할 경우, 해당 변경사항이 Git에 커밋되지 않도록 주의

@@ -1,0 +1,11 @@
+/// API 키 모음 (예시 파일)
+/// 사용 방법:
+/// 1. 이 파일을 api_keys.dart로 복사
+/// 2. 실제 API 키를 아래 값에 입력
+class ApiKeys {
+  /// Google Maps API 키
+  static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY_HERE';
+  
+  /// Google Places API 키
+  static const String googlePlacesApiKey = 'YOUR_GOOGLE_PLACES_API_KEY_HERE';
+} 
